@@ -1,21 +1,18 @@
 import "dotenv/config";
 import Anthropic from "@anthropic-ai/sdk";
+import AnthropicChat from "./anthropicChat.js";
 
 const client = new Anthropic({
   apiKey: process.env.ANTHROPIC_API_KEY
 });
 
-const message = await client.messages.create({
-  max_tokens: 1024,
-  model: 'claude-sonnet-5',
-  messages: [{
-    role: 'user',
-    content: 'What is quantum computing? Answer in one sentence'
-  }]
-});
+const anthropicChat = new AnthropicChat(client);
 
-for (const block of message.content) {
-  if (block.type === 'text') {
-    console.log(block.text);
-  }
-}
+anthropicChat.addUserMessage('Define quantum computing in one sentence');
+const response = await anthropicChat.chat();
+anthropicChat.addAssistantMessage(response);
+anthropicChat.addUserMessage('Write another sentence');
+const response2 = await anthropicChat.chat();
+
+
+console.log(response2);
