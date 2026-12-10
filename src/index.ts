@@ -1,18 +1,8 @@
 import "dotenv/config";
-import Anthropic from "@anthropic-ai/sdk";
-import AnthropicChat from "./anthropicChat.js";
+import MathTutor from "./mathTutor.js";
 
-const client = new Anthropic({
-  apiKey: process.env.ANTHROPIC_API_KEY
-});
+const mathTutor = new MathTutor();
 
-const anthropicChat = new AnthropicChat(client);
-
-anthropicChat.addUserMessage('Define quantum computing in one sentence');
-const response = await anthropicChat.chat();
-anthropicChat.addAssistantMessage(response);
-anthropicChat.addUserMessage('Write another sentence');
-const response2 = await anthropicChat.chat();
-
-
-console.log(response2);
+mathTutor.addUserMessage("How do I solve 5x + 3 = 2 for x?");
+const answer = await mathTutor.chat();
+console.log(answer);

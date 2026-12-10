@@ -1,11 +1,16 @@
 import Anthropic from "@anthropic-ai/sdk";
 
+const SYSTEM_PROMPT = "You are a patient math tutor. Do not directly answer student's questions. Guide them to a solution step by step."
+
 class AnthropicChat {
   private client: Anthropic;
+  private systemPrompt: string = SYSTEM_PROMPT;
   private messages: Anthropic.Messages.MessageParam[] = [];
 
-  constructor(client: Anthropic) {
-    this.client = client;
+  constructor() {
+    this.client = new Anthropic({
+      apiKey: process.env.ANTHROPIC_API_KEY
+    });
   }
 
   addUserMessage(message: string) {
@@ -18,9 +23,10 @@ class AnthropicChat {
 
   async chat() {
     const message = await this.client.messages.create({
-      max_tokens: 1024,
+      max_tokens: 1000,
       model: 'claude-sonnet-5',
-      messages: this.messages
+      messages: this.messages,
+      system: this.systemPrompt
     });
 
     const textBlock = message.content.find((block) => block.type === 'text');
