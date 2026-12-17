@@ -1,7 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 
-export type ChatParams = { systemPrompt?: string }
-
+type ChatParams = Anthropic.Messages.MessageCreateParamsNonStreaming;
 class Chat {
   private client: Anthropic;
   private messages: Anthropic.Messages.MessageParam[] = [];
@@ -20,11 +19,10 @@ class Chat {
     this.addMessage({ role: 'assistant', content: message });
   }
 
-  async chatStream(params: ChatParams = {}) {
+  async chatStream(params: Partial<ChatParams> = {}): Promise<string> {
     const width = process.stdout.columns || 80;
     let colCounter = 0;
 
-    console.clear();
     const stream = this.client.messages.stream(
       this.buildRequestParams(params)
     )
@@ -40,23 +38,22 @@ class Chat {
     });
 
     const message = await stream.finalMessage();
-    console.log((message.content[0] as Anthropic.Messages.TextBlock).text);
+    return (message.content[0] as Anthropic.Messages.TextBlock).text
   }
 
-  async chat(params: ChatParams = {}) {
+  async chat(params: Partial<ChatParams> = {}): Promise<string> {
     const message = await this.client.messages.create(this.buildRequestParams(params));
-
-    console.clear();
-    console.log((message.content[0] as Anthropic.Messages.TextBlock).text);
+    const text = (message.content[0] as Anthropic.Messages.TextBlock).text;
+    return text;
   }
 
-  private buildRequestParams(params: ChatParams = {}) {
+  private buildRequestParams(params: Partial<ChatParams>): ChatParams {
     return {
       max_tokens: 1000,
-      model: 'claude-haiku-5-5',
+      model: 'claude-sonnet-5',
       messages: this.messages,
       ...params
-    };
+    } as ChatParams;
   }
 
   private addMessage(message: Anthropic.Messages.MessageParam) {

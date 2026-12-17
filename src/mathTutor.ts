@@ -6,7 +6,9 @@ class MathTutor extends Chat {
   private systemPrompt: string = SYSTEM_PROMPT;
 
   override async chat() {
-    return super.chat({ systemPrompt: this.systemPrompt });
+    return super.chat({
+      system: this.systemPrompt,
+    });
   }
 }
 
