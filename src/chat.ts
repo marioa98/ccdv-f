@@ -20,17 +20,43 @@ class Chat {
     this.addMessage({ role: 'assistant', content: message });
   }
 
-  async chat({ systemPrompt }: ChatParams = {}) {
-    const message = await this.client.messages.create({
-      max_tokens: 1000,
-      model: 'claude-sonnet-5',
-      messages: this.messages,
-      system: systemPrompt,
+  async chatStream(params: ChatParams = {}) {
+    const width = process.stdout.columns || 80;
+    let colCounter = 0;
+
+    console.clear();
+    const stream = this.client.messages.stream(
+      this.buildRequestParams(params)
+    )
+    .on("text", (text) => {
+      colCounter += text.length;
+      if (colCounter >= width) {
+        process.stdout.write('\n');
+        colCounter = 0;
+      }
+      process.stdout.write(text);
+    }).on('end', () => {
+      console.clear();
     });
 
-    const textBlock = message.content.find((block) => block.type === 'text');
+    const message = await stream.finalMessage();
+    console.log((message.content[0] as Anthropic.Messages.TextBlock).text);
+  }
 
-    return textBlock && textBlock.type === 'text' ? textBlock.text : '';
+  async chat(params: ChatParams = {}) {
+    const message = await this.client.messages.create(this.buildRequestParams(params));
+
+    console.clear();
+    console.log((message.content[0] as Anthropic.Messages.TextBlock).text);
+  }
+
+  private buildRequestParams(params: ChatParams = {}) {
+    return {
+      max_tokens: 1000,
+      model: 'claude-haiku-5-5',
+      messages: this.messages,
+      ...params
+    };
   }
 
   private addMessage(message: Anthropic.Messages.MessageParam) {

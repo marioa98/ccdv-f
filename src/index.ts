@@ -1,8 +1,15 @@
 import "dotenv/config";
 import MathTutor from "./mathTutor.js";
+import Chat from "./chat.js";
 
-const mathTutor = new MathTutor();
+// ** Generic chat
+const chat = new Chat();
+chat.addUserMessage("Write a 1 sentence description of a fake database");
+// chat.chatStream();
+chat.chat();
 
-mathTutor.addUserMessage("How do I solve 5x + 3 = 2 for x?");
-const answer = await mathTutor.chat();
-console.log(answer);
+// ** Math Tutor chat
+// const mathTutor = new MathTutor();
+
+// mathTutor.addUserMessage("How do I solve 5x + 3 = 2 for x?");
+// mathTutor.chat();
